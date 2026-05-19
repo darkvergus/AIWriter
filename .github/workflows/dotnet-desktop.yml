@@ -1,0 +1,52 @@
+name: Build Test Publish
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_VERSION: 10.0.x
+  CONFIGURATION: Release
+  SOLUTION_PATH: AIWriter.slnx
+  PROJECT_PATH: AIWriter.Desktop/AIWriter.Desktop.csproj
+  PUBLISH_DIRECTORY: publish
+
+jobs:
+  build-test-publish:
+    name: Build Test Publish
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore ${{ env.SOLUTION_PATH }}
+
+      - name: Build
+        run: dotnet build ${{ env.SOLUTION_PATH }} --configuration ${{ env.CONFIGURATION }} --no-restore
+
+      - name: Test
+        run: dotnet test ${{ env.SOLUTION_PATH }} --configuration ${{ env.CONFIGURATION }} --no-build --verbosity normal
+
+      - name: Publish
+        run: dotnet publish ${{ env.PROJECT_PATH }} --configuration ${{ env.CONFIGURATION }} --no-build --output ${{ github.workspace }}/${{ env.PUBLISH_DIRECTORY }} -p:SignAssembly=false -p:SignManifests=false
+
+      - name: Upload Published Application
+        uses: actions/upload-artifact@v7
+        with:
+          name: dotnet-application
+          path: ${{ github.workspace }}/${{ env.PUBLISH_DIRECTORY }}
