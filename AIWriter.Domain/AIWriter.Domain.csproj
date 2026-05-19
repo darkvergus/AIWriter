@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>AIWriter.Domain</RootNamespace>
+  </PropertyGroup>
+</Project>

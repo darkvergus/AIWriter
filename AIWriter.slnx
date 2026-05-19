@@ -1,0 +1,7 @@
+<Solution>
+	<Project Path="AIWriter.Application/AIWriter.Application.csproj" />
+	<Project Path="AIWriter.Desktop/AIWriter.Desktop.csproj" />
+	<Project Path="AIWriter.Domain/AIWriter.Domain.csproj" />
+	<Project Path="AIWriter.Infrastructure/AIWriter.Infrastructure.csproj" />
+	<Project Path="AIWriter.Tests/AIWriter.Tests.csproj" />
+</Solution>

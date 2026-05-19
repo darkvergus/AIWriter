@@ -1,0 +1,312 @@
+<Window
+    Height="820"
+    MinHeight="620"
+    MinWidth="1100"
+    Title="AI Writer"
+    Width="1500"
+    WindowStartupLocation="CenterScreen"
+    x:Class="AIWriter.Desktop.Views.MainWindow"
+    x:CompileBindings="False"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:controls="using:AIWriter.Desktop.Controls"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Margin="20">
+        <Grid ColumnDefinitions="280,*,520" RowDefinitions="Auto,*">
+            <StackPanel
+                Grid.ColumnSpan="3"
+                Margin="0,0,0,16"
+                Spacing="4" />
+
+            <Grid
+                Grid.Column="0"
+                Grid.Row="1"
+                Margin="0,0,18,0"
+                RowDefinitions="Auto,Auto,*,Auto">
+                <StackPanel Spacing="8">
+                    <TextBlock
+                        FontSize="18"
+                        FontWeight="SemiBold"
+                        Text="Character Library" />
+                    <TextBlock
+                        Opacity="0.7"
+                        Text="{Binding CharacterLibraryDirectoryPath}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel
+                    Grid.Row="1"
+                    Margin="0,14,0,12"
+                    Spacing="8">
+                    <Button
+                        Command="{Binding NewCharacterCommand}"
+                        Content="New"
+                        HorizontalAlignment="Stretch" />
+                    <Button
+                        Command="{Binding SaveCharacterCommand}"
+                        Content="Save"
+                        HorizontalAlignment="Stretch" />
+                    <Button
+                        Command="{Binding SaveCharacterAsCommand}"
+                        Content="Save As"
+                        HorizontalAlignment="Stretch" />
+                    <Button
+                        Command="{Binding LoadSelectedCharacterCommand}"
+                        Content="Load Selected"
+                        HorizontalAlignment="Stretch" />
+                    <Button
+                        Command="{Binding DeleteSelectedCharacterCommand}"
+                        Content="Delete Selected"
+                        HorizontalAlignment="Stretch" />
+                    <Button
+                        Command="{Binding RefreshCharacterLibraryCommand}"
+                        Content="Refresh"
+                        HorizontalAlignment="Stretch" />
+                    <Button
+                        Command="{Binding OpenCharacterLibraryFolderCommand}"
+                        Content="Open Folder"
+                        HorizontalAlignment="Stretch" />
+                </StackPanel>
+
+                <Border
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Grid.Row="2"
+                    Padding="8">
+                    <ListBox ItemsSource="{Binding SavedCharacters}" SelectedItem="{Binding SelectedSavedCharacter, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,6" Spacing="2">
+                                    <TextBlock
+                                        FontWeight="SemiBold"
+                                        Text="{Binding DisplayTitle}"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Opacity="0.7"
+                                        Text="{Binding DisplaySubtitle}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <TextBlock
+                    Grid.Row="3"
+                    Margin="0,12,0,0"
+                    Opacity="0.8"
+                    Text="{Binding HasUnsavedChanges, StringFormat='Unsaved changes: {0}'}" />
+            </Grid>
+
+            <ScrollViewer
+                Grid.Column="1"
+                Grid.Row="1"
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Hidden">
+                <StackPanel HorizontalAlignment="Stretch" Spacing="16">
+                    <Expander
+                        Header="Character Sheet"
+                        HorizontalAlignment="Stretch"
+                        IsExpanded="True">
+                        <StackPanel Margin="0,12,0,0" Spacing="10">
+                            <TextBox PlaceholderText="Name" Text="{Binding CharacterSheet.Name, Mode=TwoWay}" />
+                            <TextBox
+                                AcceptsReturn="True"
+                                MinHeight="220"
+                                PlaceholderText="Description"
+                                Text="{Binding CharacterSheet.Details, Mode=TwoWay}"
+                                TextWrapping="Wrap" />
+                            <TextBox
+                                AcceptsReturn="True"
+                                MinHeight="110"
+                                PlaceholderText="Dialogue example"
+                                Text="{Binding CharacterSheet.DialogueExample, Mode=TwoWay}"
+                                TextWrapping="Wrap" />
+                            <TextBox PlaceholderText="Tags, separated by commas" Text="{Binding TagsText, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander
+                        Header="Scenario"
+                        HorizontalAlignment="Stretch"
+                        IsExpanded="True">
+                        <StackPanel Margin="0,12,0,0" Spacing="10">
+                            <TextBox PlaceholderText="Internal scenario title" Text="{Binding Scenario.Title, Mode=TwoWay}" />
+                            <TextBox
+                                AcceptsReturn="True"
+                                MinHeight="110"
+                                PlaceholderText="Scenario description"
+                                Text="{Binding Scenario.Description, Mode=TwoWay}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander
+                        Header="Initial Message"
+                        HorizontalAlignment="Stretch"
+                        IsExpanded="True">
+                        <StackPanel Margin="0,12,0,0" Spacing="10">
+                            <TextBox
+                                AcceptsReturn="True"
+                                MinHeight="180"
+                                PlaceholderText="Opening message"
+                                Text="{Binding InitialMessage.Content, Mode=TwoWay, Delay=150}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander
+                        Header="Alternate Greetings"
+                        HorizontalAlignment="Stretch"
+                        IsExpanded="False">
+                        <StackPanel Margin="0,12,0,0" Spacing="12">
+                            <ItemsControl ItemsSource="{Binding AlternateGreetings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Expander
+                                            Header="{Binding DisplayTitle}"
+                                            HorizontalAlignment="Stretch"
+                                            IsExpanded="False"
+                                            Margin="0,0,0,10">
+                                            <Border
+                                                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Margin="0,8,0,0"
+                                                Padding="12">
+                                                <StackPanel Spacing="8">
+                                                    <TextBox
+                                                        AcceptsReturn="True"
+                                                        MinHeight="150"
+                                                        PlaceholderText="Alternate greeting"
+                                                        Text="{Binding Content, Mode=TwoWay, Delay=150}"
+                                                        TextWrapping="Wrap" />
+                                                    <Button
+                                                        Command="{Binding DataContext.RemoveAlternateGreetingCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding .}"
+                                                        Content="Remove Greeting"
+                                                        HorizontalAlignment="Left" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Expander>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button
+                                Command="{Binding AddAlternateGreetingCommand}"
+                                Content="Add Alternate Greeting"
+                                HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Expander>
+
+                    <Expander
+                        Header="Lorebook"
+                        HorizontalAlignment="Stretch"
+                        IsExpanded="True">
+                        <StackPanel Margin="0,12,0,0" Spacing="12">
+                            <TextBox PlaceholderText="Lorebook title" Text="{Binding LorebookTitle, Mode=TwoWay}" />
+                            <ItemsControl ItemsSource="{Binding LorebookEntries}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Expander
+                                            Header="{Binding DisplayTitle}"
+                                            HorizontalAlignment="Stretch"
+                                            IsExpanded="False"
+                                            Margin="0,0,0,10">
+                                            <Border
+                                                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Margin="0,8,0,0"
+                                                Padding="12">
+                                                <StackPanel Spacing="8">
+                                                    <TextBox PlaceholderText="Entry name" Text="{Binding Title, Mode=TwoWay}" />
+                                                    <TextBox PlaceholderText="Keys, separated by commas" Text="{Binding KeywordsText, Mode=TwoWay}" />
+                                                    <TextBox
+                                                        AcceptsReturn="True"
+                                                        MinHeight="90"
+                                                        PlaceholderText="Content"
+                                                        Text="{Binding Description, Mode=TwoWay}"
+                                                        TextWrapping="Wrap" />
+                                                    <Button
+                                                        Command="{Binding DataContext.RemoveLorebookEntryCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding .}"
+                                                        Content="Remove Entry"
+                                                        HorizontalAlignment="Left" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Expander>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button
+                                Command="{Binding AddLorebookEntryCommand}"
+                                Content="Add Lorebook Entry"
+                                HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Expander>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Command="{Binding ValidateCommand}" Content="Validate" />
+                        <Button Command="{Binding ImportJsonCommand}" Content="Import JSON / PNG" />
+                        <Button Command="{Binding ExportJsonCommand}" Content="Export JSON" />
+                        <Button Command="{Binding ExportMarkdownCommand}" Content="Export Markdown" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid
+                Grid.Column="2"
+                Grid.Row="1"
+                Margin="18,0,0,0"
+                RowDefinitions="Auto,*,Auto,Auto">
+                <TextBlock
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Text="Live Markdown Preview" />
+
+                <Border
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Grid.Row="1"
+                    Margin="0,10,0,12"
+                    Padding="12">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+                        <controls:MarkdownPreview Markdown="{Binding FullMarkdownPreview}" />
+                    </ScrollViewer>
+                </Border>
+
+                <TextBlock
+                    FontWeight="SemiBold"
+                    Grid.Row="2"
+                    Margin="0,0,0,10"
+                    Text="{Binding StatusMessage}"
+                    TextWrapping="Wrap" />
+
+                <Expander
+                    Grid.Row="3"
+                    Header="Validation"
+                    HorizontalAlignment="Stretch"
+                    IsExpanded="True"
+                    MaxHeight="210">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+                        <ItemsControl ItemsSource="{Binding ValidationIssues}" Margin="0,12,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,8">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Field}" />
+                                        <TextBlock
+                                            Opacity="0.8"
+                                            Text="{Binding Message}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Expander>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
